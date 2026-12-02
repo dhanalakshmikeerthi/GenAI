@@ -16,7 +16,41 @@ llm = ChatGoogleGenerativeAI(
     google_api_key=os.getenv("GOOGLE_API_KEY")
 )
 
-def extract_text(response):
+def clean_response(response):
+    """
+    Extract only human-readable text from Gemini response.
+    Removes Gemini content metadata/signatures.
+    """
+
+    # Best option: LangChain's text property
+    try:
+        text = response.text
+        if isinstance(text, str) and text.strip():
+            return text.strip()
+    except Exception:
+        pass
+
+    content = response.content
+
+    # Normal string
+    if isinstance(content, str):
+        return content.strip()
+
+    # Gemini content blocks
+    if isinstance(content, list):
+        text_parts = []
+
+        for block in content:
+            if isinstance(block, dict):
+                if block.get("type") == "text":
+                    text = block.get("text", "")
+                    if text:
+                        text_parts.append(text)
+
+        return "\n".join(text_parts).strip()
+
+    return ""
+    
 def extract_text(response):
     content = response.content
 
