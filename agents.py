@@ -16,13 +16,11 @@ llm = ChatGoogleGenerativeAI(
     google_api_key=os.getenv("GOOGLE_API_KEY")
 )
 
-
 def classify_request(user_message):
-
     prompt = f"""
 You are the Supervisor Agent for GenServe AI.
 
-Classify the user's request into exactly ONE:
+Classify the user's request into exactly ONE of these categories:
 
 BREAKDOWN
 MAINTENANCE
@@ -34,12 +32,38 @@ GENERAL
 User request:
 {user_message}
 
-Return only the category.
+Return ONLY the category name.
 """
 
     response = llm.invoke(prompt)
 
-    return response.content.strip().upper()
+    content = response.content
+
+    if isinstance(content, str):
+        category = content.strip().upper()
+    elif isinstance(content, list):
+        category = " ".join(
+            item.get("text", "")
+            for item in content
+            if isinstance(item, dict)
+        ).strip().upper()
+    else:
+        category = ""
+
+    valid_categories = [
+        "BREAKDOWN",
+        "MAINTENANCE",
+        "AMC",
+        "TECHNICIAN",
+        "INVENTORY",
+        "GENERAL"
+    ]
+
+    for valid in valid_categories:
+        if valid in category:
+            return valid
+
+    return "GENERAL"
 
 
 def breakdown_agent(user_message):
