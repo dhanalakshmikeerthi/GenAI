@@ -246,7 +246,7 @@ Do not invent stock quantities.
 
 
 
-        def genserve_agent(user_message):
+ def genserve_agent(user_message):
 
     category = classify_request(user_message)
 
@@ -300,7 +300,6 @@ Do not invent stock quantities.
 {user_message}
 
 Please provide more details about the generator service requirement."""
-
 
 
     
