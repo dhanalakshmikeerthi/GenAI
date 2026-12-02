@@ -1,6 +1,10 @@
+
+import os
+
 from langchain_google_genai import ChatGoogleGenerativeAI
 
 from tools import (
+    get_generator,
     get_available_technicians,
     check_maintenance,
     check_inventory,
@@ -8,7 +12,8 @@ from tools import (
 )
 
 llm = ChatGoogleGenerativeAI(
-    model="gemini-3.5-flash-lite"
+    model="gemini-3.5-flash-lite",
+    google_api_key=os.getenv("GOOGLE_API_KEY")
 )
 
 
