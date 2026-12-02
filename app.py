@@ -23,23 +23,20 @@ user_message = st.text_area(
 )
 
 if st.button("🤖 Analyze Request"):
-
     if user_message.strip():
 
         with st.spinner("Analyzing request..."):
-
             result = genserve_agent(user_message)
 
         st.success("Request analyzed")
 
         st.markdown("### 🤖 GenServe AI Response")
 
-        st.markdown(
-            result.replace("\n", "  \n")
-        )
+        # Display each response line separately
+        for line in result.split("\n"):
+            if line.strip():
+                st.write(line)
 
     else:
-
         st.warning("Please enter a service request.")
-    
     
