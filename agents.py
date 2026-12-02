@@ -246,12 +246,10 @@ Do not invent stock quantities.
 
 
 
- def genserve_agent(user_message):
-
+def genserve_agent(user_message):
     category = classify_request(user_message)
 
     if category == "BREAKDOWN":
-
         breakdown = breakdown_agent(user_message)
         technician = technician_agent(user_message)
 
@@ -262,7 +260,6 @@ Do not invent stock quantities.
 {technician}"""
 
     elif category == "MAINTENANCE":
-
         result = maintenance_agent(user_message)
 
         return f"""Request Type: MAINTENANCE
@@ -270,7 +267,6 @@ Do not invent stock quantities.
 {result}"""
 
     elif category == "AMC":
-
         result = amc_agent(user_message)
 
         return f"""Request Type: AMC
@@ -278,7 +274,6 @@ Do not invent stock quantities.
 {result}"""
 
     elif category == "TECHNICIAN":
-
         result = technician_agent(user_message)
 
         return f"""Request Type: TECHNICIAN
@@ -286,7 +281,6 @@ Do not invent stock quantities.
 {result}"""
 
     elif category == "INVENTORY":
-
         result = inventory_agent(user_message)
 
         return f"""Request Type: INVENTORY
@@ -294,15 +288,8 @@ Do not invent stock quantities.
 {result}"""
 
     else:
-
         return f"""Request Type: GENERAL
 
 {user_message}
 
 Please provide more details about the generator service requirement."""
-
-
-    
-
-    
-
