@@ -16,6 +16,29 @@ llm = ChatGoogleGenerativeAI(
     google_api_key=os.getenv("GOOGLE_API_KEY")
 )
 
+def extract_text(response):
+    """
+    Convert Gemini/LangChain response into clean text.
+    """
+    content = response.content
+
+    if isinstance(content, str):
+        return content.strip()
+
+    if isinstance(content, list):
+        texts = []
+
+        for item in content:
+            if isinstance(item, dict):
+                if item.get("type") == "text":
+                    texts.append(item.get("text", ""))
+                elif "text" in item:
+                    texts.append(item["text"])
+
+        return "\n".join(texts).strip()
+
+    return str(content).strip()
+
 def classify_request(user_message):
     prompt = f"""
 You are the Supervisor Agent for GenServe AI.
@@ -87,8 +110,10 @@ Do not provide unsafe repair instructions.
 """
 
     response = llm.invoke(prompt)
+    
+    return extract_text(response)
 
-    return response.content
+    
 
 
 def maintenance_agent(user_message):
@@ -112,37 +137,40 @@ Do not provide unsafe repair instructions.
 """
 
     response = llm.invoke(prompt)
+   
+    return extract_text(response)
 
-    return response.content
 
 
 def technician_agent(user_message):
-
     available = get_available_technicians()
 
     prompt = f"""
-You are the Technician Assignment Agent.
+You are the Technician Assignment Agent for GenServe AI.
 
 Available technicians:
-
 {available}
 
 Customer request:
-
 {user_message}
 
 Select the most suitable available technician.
 
-Return:
+Return EXACTLY in this format:
 
-Technician:
-Reason:
-Priority:
+Technician: <name>
+Location: <location>
+Availability: <status>
+Priority: <priority>
+Reason: <short reason>
+Action: <recommended business action>
+
+Do not give technical repair instructions.
 """
 
     response = llm.invoke(prompt)
 
-    return response.content
+    return extract_text(response)
 
 
 def inventory_agent(user_message):
@@ -166,8 +194,10 @@ Identify required parts and available quantities.
 """
 
     response = llm.invoke(prompt)
+    
+    return extract_text(response)
 
-    return response.content
+
 
 
 def amc_agent(user_message):
@@ -186,52 +216,142 @@ Do not invent AMC information.
 """
 
     response = llm.invoke(prompt)
+   
+    return extract_text(response)
 
-    return response.content
 
 
 def genserve_agent(user_message):
 
     category = classify_request(user_message)
 
-    if "BREAKDOWN" in category:
+    if category == "BREAKDOWN":
 
         breakdown = breakdown_agent(user_message)
-
         technician = technician_agent(user_message)
 
         return f"""
-🚨 BREAKDOWN AGENT
+🚨 GENSET BREAKDOWN ALERT
 
+Request:
+{user_message}
+
+━━━━━━━━━━━━━━━━━━━━
+
+📌 Request Type:
+BREAKDOWN
+
+🔧 Breakdown Analysis:
 {breakdown}
 
-👨‍🔧 TECHNICIAN AGENT
-
+👨‍🔧 Technician Assignment:
 {technician}
 
-Suggested Action:
-Create a high-priority service ticket and
-assign the recommended technician.
+━━━━━━━━━━━━━━━━━━━━
+
+✅ Recommended Action:
+Create an urgent service ticket and dispatch the assigned technician.
 """
 
-    elif "MAINTENANCE" in category:
+    elif category == "MAINTENANCE":
 
-        return maintenance_agent(user_message)
+        result = maintenance_agent(user_message)
 
-    elif "AMC" in category:
+        return f"""
+🛠️ MAINTENANCE REQUEST
 
-        return amc_agent(user_message)
+Request:
+{user_message}
 
-    elif "TECHNICIAN" in category:
+━━━━━━━━━━━━━━━━━━━━
 
-        return technician_agent(user_message)
+📌 Request Type:
+MAINTENANCE
 
-    elif "INVENTORY" in category:
+{result}
 
-        return inventory_agent(user_message)
+━━━━━━━━━━━━━━━━━━━━
+
+✅ Recommended Action:
+Schedule the required maintenance service.
+"""
+
+    elif category == "AMC":
+
+        result = amc_agent(user_message)
+
+        return f"""
+📄 AMC MANAGEMENT
+
+Request:
+{user_message}
+
+━━━━━━━━━━━━━━━━━━━━
+
+📌 Request Type:
+AMC
+
+{result}
+
+━━━━━━━━━━━━━━━━━━━━
+
+✅ Recommended Action:
+Review the AMC status and initiate renewal/follow-up where required.
+"""
+
+    elif category == "TECHNICIAN":
+
+        result = technician_agent(user_message)
+
+        return f"""
+👨‍🔧 TECHNICIAN ASSIGNMENT
+
+Request:
+{user_message}
+
+━━━━━━━━━━━━━━━━━━━━
+
+📌 Request Type:
+TECHNICIAN
+
+{result}
+
+━━━━━━━━━━━━━━━━━━━━
+"""
+
+    elif category == "INVENTORY":
+
+        result = inventory_agent(user_message)
+
+        return f"""
+📦 INVENTORY CHECK
+
+Request:
+{user_message}
+
+━━━━━━━━━━━━━━━━━━━━
+
+📌 Request Type:
+INVENTORY
+
+{result}
+
+━━━━━━━━━━━━━━━━━━━━
+"""
 
     else:
 
-        response = llm.invoke(user_message)
+        return f"""
+🤖 GENSERVE AI
 
-        return response.content
+Request:
+{user_message}
+
+━━━━━━━━━━━━━━━━━━━━
+
+📌 Request Type:
+GENERAL
+
+Please provide more details about the generator service requirement.
+"""
+
