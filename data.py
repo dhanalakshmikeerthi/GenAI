@@ -23,36 +23,50 @@ generators = {
 }
 
 technicians = [
-    {"name": "Ravi Kumar", "location": "Rajahmundry", "status": "Available"},
-    {"name": "Suresh", "location": "Kakinada", "status": "Busy"},
-    {"name": "Priya", "location": "Vijayawada", "status": "Available"}
+    {
+        "name": "Ravi Kumar",
+        "location": "Rajahmundry",
+        "status": "Available"
+    },
+    {
+        "name": "Suresh",
+        "location": "Kakinada",
+        "status": "Busy"
+    },
+    {
+        "name": "Priya",
+        "location": "Vijayawada",
+        "status": "Available"
+    }
 ]
 
 amc_records = [
     {
         "customer": "ABC Hospital",
         "generator": "DG-101",
-        "expiry": "2026-12-10",
+        "expiry": "2026-12-20",
         "status": "Active"
     },
     {
         "customer": "XYZ Hotel",
         "generator": "DG-102",
-        "expiry": "2027-01-05",
+        "expiry": "2027-01-15",
         "status": "Active"
     },
     {
         "customer": "Metro Mall",
         "generator": "DG-103",
-        "expiry": "2026-12-20",
-        "status": "Active"
+        "expiry": "2026-12-10",
+        "status": "Expiring Soon"
     }
 ]
 
 inventory = {
-    "Battery": 2,
-    "Air Filter": 5,
-    "Fuel Filter": 3,
-    "Starter Motor": 1,
-    "Engine Oil": 10
+    "Battery": 5,
+    "Air Filter": 8,
+    "Oil Filter": 12,
+    "Starter Motor": 2,
+    "Engine Oil": 20
 }
+
+service_tickets = []
