@@ -123,22 +123,23 @@ User request:
 Generator information:
 {generator}
 
-Return ONLY these fields:
+Return exactly these lines:
 
-Problem:
-Priority:
-Recommended Action:
+Generator: generator ID
+Problem: short description
+Priority: priority
+Recommended Action: business action
 
+Do not add any other text.
+Do not use JSON.
+Do not use markdown.
 Do not provide physical repair instructions.
 """
 
     response = llm.invoke(prompt)
 
-    return {
-        "generator": generator_id,
-        "analysis": clean_response(response)
-    }
-
+    return clean_response(response)
+    
 
 def technician_agent(user_message):
 
@@ -169,6 +170,7 @@ Do not provide repair instructions.
     response = llm.invoke(prompt)
 
     return clean_response(response)
+    
 
 
 def maintenance_agent(user_message):
@@ -243,88 +245,61 @@ Do not invent stock quantities.
     return clean_response(response)
 
 
-def genserve_agent(user_message):
+
+        def genserve_agent(user_message):
 
     category = classify_request(user_message)
 
     if category == "BREAKDOWN":
 
         breakdown = breakdown_agent(user_message)
-
         technician = technician_agent(user_message)
 
-        generator_id = breakdown["generator"]
+        return f"""Request Type: BREAKDOWN
 
-        generator = get_generator(generator_id)
+{breakdown}
 
-        customer = (
-            generator["customer"]
-            if generator
-            else "Not identified"
-        )
-
-        ticket = create_service_ticket(
-            customer=customer,
-            generator_id=generator_id,
-            issue=breakdown["analysis"],
-            priority="URGENT",
-            technician=technician
-        )
-
-        return {
-            "category": "BREAKDOWN",
-            "generator": generator_id,
-            "customer": customer,
-            "breakdown": breakdown["analysis"],
-            "technician": technician,
-            "ticket": ticket
-        }
+{technician}"""
 
     elif category == "MAINTENANCE":
 
         result = maintenance_agent(user_message)
 
-        return {
-            "category": "MAINTENANCE",
-            "result": result
-        }
+        return f"""Request Type: MAINTENANCE
+
+{result}"""
 
     elif category == "AMC":
 
         result = amc_agent(user_message)
 
-        return {
-            "category": "AMC",
-            "result": result
-        }
+        return f"""Request Type: AMC
+
+{result}"""
 
     elif category == "TECHNICIAN":
 
         result = technician_agent(user_message)
 
-        return {
-            "category": "TECHNICIAN",
-            "result": result
-        }
+        return f"""Request Type: TECHNICIAN
+
+{result}"""
 
     elif category == "INVENTORY":
 
         result = inventory_agent(user_message)
 
-        return {
-            "category": "INVENTORY",
-            "result": result
-        }
+        return f"""Request Type: INVENTORY
+
+{result}"""
 
     else:
 
-        return {
-            "category": "GENERAL",
-            "result": (
-                "Please provide more details about "
-                "the generator service requirement."
-            )
-        }
+        return f"""Request Type: GENERAL
+
+{user_message}
+
+Please provide more details about the generator service requirement."""
 
 
 
