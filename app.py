@@ -45,7 +45,9 @@ if st.button("🤖 Analyze Request"):
 
         st.markdown("### AI Response")
 
-        st.write(result)
+        st.markdown("### 🤖 GenServe AI Response")
+        
+        st.markdown(result)
 
     else:
 
