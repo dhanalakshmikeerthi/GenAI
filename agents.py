@@ -17,27 +17,27 @@ llm = ChatGoogleGenerativeAI(
 )
 
 def extract_text(response):
-    """
-    Convert Gemini/LangChain response into clean text.
-    """
+def extract_text(response):
     content = response.content
 
+    # Normal string response
     if isinstance(content, str):
         return content.strip()
 
+    # Gemini may return a list of content blocks
     if isinstance(content, list):
-        texts = []
+        output = []
 
         for item in content:
             if isinstance(item, dict):
                 if item.get("type") == "text":
-                    texts.append(item.get("text", ""))
+                    output.append(item.get("text", ""))
                 elif "text" in item:
-                    texts.append(item["text"])
+                    output.append(item["text"])
 
-        return "\n".join(texts).strip()
+        return "\n".join(output).strip()
 
-    return str(content).strip()
+        return str(content).strip()
 
 def classify_request(user_message):
     prompt = f"""
@@ -221,6 +221,7 @@ Do not invent AMC information.
 
 
 
+
 def genserve_agent(user_message):
 
     category = classify_request(user_message)
@@ -231,26 +232,23 @@ def genserve_agent(user_message):
         technician = technician_agent(user_message)
 
         return f"""
-🚨 GENSET BREAKDOWN ALERT
+## 🚨 GenServe AI — Breakdown Alert
 
-Request:
+**Request Type:** BREAKDOWN
+
+**Customer Request:**
 {user_message}
 
-━━━━━━━━━━━━━━━━━━━━
-
-📌 Request Type:
-BREAKDOWN
-
-🔧 Breakdown Analysis:
+### 🔧 Breakdown Analysis
 {breakdown}
 
-👨‍🔧 Technician Assignment:
+### 👨‍🔧 Technician Assignment
 {technician}
 
-━━━━━━━━━━━━━━━━━━━━
+### ✅ Recommended Action
+Dispatch the assigned technician for urgent inspection and create a service ticket.
 
-✅ Recommended Action:
-Create an urgent service ticket and dispatch the assigned technician.
+**Status:** High Priority
 """
 
     elif category == "MAINTENANCE":
@@ -258,21 +256,13 @@ Create an urgent service ticket and dispatch the assigned technician.
         result = maintenance_agent(user_message)
 
         return f"""
-🛠️ MAINTENANCE REQUEST
+## 🛠️ GenServe AI — Maintenance Request
 
-Request:
-{user_message}
-
-━━━━━━━━━━━━━━━━━━━━
-
-📌 Request Type:
-MAINTENANCE
+**Request Type:** MAINTENANCE
 
 {result}
 
-━━━━━━━━━━━━━━━━━━━━
-
-✅ Recommended Action:
+### ✅ Recommended Action
 Schedule the required maintenance service.
 """
 
@@ -281,22 +271,14 @@ Schedule the required maintenance service.
         result = amc_agent(user_message)
 
         return f"""
-📄 AMC MANAGEMENT
+## 📄 GenServe AI — AMC Management
 
-Request:
-{user_message}
-
-━━━━━━━━━━━━━━━━━━━━
-
-📌 Request Type:
-AMC
+**Request Type:** AMC
 
 {result}
 
-━━━━━━━━━━━━━━━━━━━━
-
-✅ Recommended Action:
-Review the AMC status and initiate renewal/follow-up where required.
+### ✅ Recommended Action
+Review the AMC status and initiate follow-up where required.
 """
 
     elif category == "TECHNICIAN":
@@ -304,19 +286,11 @@ Review the AMC status and initiate renewal/follow-up where required.
         result = technician_agent(user_message)
 
         return f"""
-👨‍🔧 TECHNICIAN ASSIGNMENT
+## 👨‍🔧 GenServe AI — Technician Assignment
 
-Request:
-{user_message}
-
-━━━━━━━━━━━━━━━━━━━━
-
-📌 Request Type:
-TECHNICIAN
+**Request Type:** TECHNICIAN
 
 {result}
-
-━━━━━━━━━━━━━━━━━━━━
 """
 
     elif category == "INVENTORY":
@@ -324,33 +298,22 @@ TECHNICIAN
         result = inventory_agent(user_message)
 
         return f"""
-📦 INVENTORY CHECK
+## 📦 GenServe AI — Inventory Check
 
-Request:
-{user_message}
-
-━━━━━━━━━━━━━━━━━━━━
-
-📌 Request Type:
-INVENTORY
+**Request Type:** INVENTORY
 
 {result}
-
-━━━━━━━━━━━━━━━━━━━━
 """
 
     else:
 
         return f"""
-🤖 GENSERVE AI
+## 🤖 GenServe AI
 
-Request:
+**Request Type:** GENERAL
+
+**Request:**
 {user_message}
-
-━━━━━━━━━━━━━━━━━━━━
-
-📌 Request Type:
-GENERAL
 
 Please provide more details about the generator service requirement.
 """
